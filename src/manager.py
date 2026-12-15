@@ -18,6 +18,17 @@ from src.models import (
 class Manager:
     """Manager class responsible for loading data and providing methods
     to manage apartments, tenants, transfers, bills, and apartment events.
+
+    Example:
+    -------
+        >>> from src.manager import Manager
+        >>> from src.models import Parameters
+        >>> manager = Manager(Parameters())
+        >>> manager.get_annual_balance(year=2025)
+        6490.0
+
+    The examples of the methods below assume that `manager` is created as above.
+
     """
 
     def __init__(self, parameters: Parameters):
@@ -82,6 +93,25 @@ class Manager:
         ------
             ValueError: If the apartment key does not exist.
 
+        Example:
+        -------
+            >>> manager.load_data()
+            >>> len(manager.apartments)
+            1
+
+        Example:
+        -------
+            >>> manager.load_additional_data()
+            >>> len(manager.apartment_events) > 0
+            True
+
+        Example:
+        -------
+            >>> manager.load_additional_data()
+            >>> report = manager.generate_apartment_events_report("apart-polanka")
+            >>> len(report)
+            3
+
         """
         if apartment_key not in self.apartments:
             raise ValueError("Apartment key does not exist")
@@ -95,9 +125,14 @@ class Manager:
     def check_tenants_apartment_keys(self) -> bool:
         """Check if all tenants have valid apartment keys that exist in the apartments data.
 
-        Returns
+        Returns:
         -------
             bool: True if all tenants' apartments exist.
+
+        Example:
+        -------
+            >>> manager.check_tenants_apartment_keys()
+            True
 
         """
         for tenant in self.tenants.values():
@@ -115,6 +150,11 @@ class Manager:
         Returns:
         -------
             Apartment | None: The apartment, or None if not found.
+
+        Example:
+        -------
+            >>> manager.get_apartment("apart-polanka").name
+            'Polanka'
 
         """
         return self.apartments.get(apartment_key, None)
@@ -140,6 +180,11 @@ class Manager:
         Raises:
         ------
             ValueError: If the month is not between 1 and 12.
+
+        Example:
+        -------
+            >>> manager.get_apartment_costs("apart-polanka", year=2025, month=1)
+            910.0
 
         """
         if month is not None and (month < 1 or month > 12):
@@ -178,6 +223,12 @@ class Manager:
         ------
             ValueError: If the month is not between 1 and 12.
 
+        Example:
+        -------
+            >>> settlement = manager.get_settlement("apart-polanka", 2025, 1)
+            >>> settlement.total_due_pln
+            910.0
+
         """
         if month < 1 or month > 12:
             raise ValueError("Month must be between 1 and 12")
@@ -214,6 +265,13 @@ class Manager:
         Raises:
         ------
             ValueError: If the settlement month is not between 1 and 12.
+
+        Example:
+        -------
+            >>> settlement = manager.get_settlement("apart-polanka", 2025, 1)
+            >>> tenants = manager.create_tenants_settlements(settlement)
+            >>> round(tenants[0].total_due_pln, 2)
+            303.33
 
         """
         if apartment_settlement.month < 1 or apartment_settlement.month > 12:
@@ -257,6 +315,11 @@ class Manager:
         ------
             ValueError: If the month is not between 1 and 12.
 
+        Example:
+        -------
+            >>> manager.get_debtors("apart-polanka", 2025, 1)
+            []
+
         """
         if month < 1 or month > 12:
             raise ValueError("Month must be between 1 and 12")
@@ -295,6 +358,11 @@ class Manager:
         -------
             float: Tax in PLN, rounded to a whole number.
 
+        Example:
+        -------
+            >>> manager.calculate_tax(2025, 1, 0.085)
+            638.0
+
         """
         total_income = sum(
             transfer.amount_pln
@@ -306,9 +374,14 @@ class Manager:
     def check_deposits(self) -> float:
         """Check if the total deposits from tenants cover the total due amounts.
 
-        Returns
+        Returns:
         -------
             float: Deposits paid minus deposits required, in PLN (negative if missing).
+
+        Example:
+        -------
+            >>> manager.check_deposits()
+            -8700.0
 
         """
         total_deposits = 0.0
@@ -334,6 +407,11 @@ class Manager:
         Returns:
         -------
             float: The annual balance (transfers minus bills), in PLN.
+
+        Example:
+        -------
+            >>> manager.get_annual_balance(year=2025)
+            6490.0
 
         """
         total_income = sum(
@@ -363,6 +441,11 @@ class Manager:
         ------
             ValueError: If the month is invalid or the apartment does not exist.
 
+        Example:
+        -------
+            >>> manager.has_any_bills("apart-polanka", 2025, 1)
+            True
+
         """
         if month < 1 or month > 12:
             raise ValueError("Month must be between 1 and 12")
@@ -379,9 +462,14 @@ class Manager:
     def check_transfers_amount_range(self) -> bool:
         """Check if all transfers have amounts within the specified range in parameters.
 
-        Returns
+        Returns:
         -------
             bool: True if all amounts are within the allowed range.
+
+        Example:
+        -------
+            >>> manager.check_transfers_amount_range()
+            True
 
         """
         for transfer in self.transfers:
@@ -403,6 +491,11 @@ class Manager:
         -------
             bool: True if the tenant is blacklisted.
 
+        Example:
+        -------
+            >>> manager.check_tenant_blacklist("Jan Nowak")
+            True
+
         """
         return any(
             entry for entry in self.tenants_blacklist if entry.tenant == tenant_name
@@ -411,9 +504,14 @@ class Manager:
     def check_transfers_tenant(self) -> bool:
         """Check if all transfers are associated with valid tenants and their agreement dates.
 
-        Returns
+        Returns:
         -------
             bool: True if all transfers are valid.
+
+        Example:
+        -------
+            >>> manager.check_transfers_tenant()
+            True
 
         """
         for transfer in self.transfers:
